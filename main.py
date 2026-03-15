@@ -68,5 +68,12 @@ def fetch_jobs_html():
       print(f"✅ Harvested {count} jobs via HTML Scraper.")
       browser.close()
 
-  except:
-    print
+  except Exception as e:
+    print(f"❌ HTML Scraping Failed: {e}")
+
+# ==========================================
+# MAIN EXECUTION: Run the Aggregator
+# ==========================================
+
+def run_aggregator():
+  print("🚀 STARTING MULTI-SOURCE JOB AGGREGATOR...\n")
