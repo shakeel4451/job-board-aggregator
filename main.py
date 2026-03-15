@@ -77,3 +77,8 @@ def fetch_jobs_html():
 
 def run_aggregator():
   print("🚀 STARTING MULTI-SOURCE JOB AGGREGATOR...\n")
+
+  fetch_jobs_api()
+  fetch_jobs_html()
+
+  
