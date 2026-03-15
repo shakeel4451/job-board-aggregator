@@ -38,11 +38,14 @@ def fetch_jobs_html():
   print("🌐 [Source 2] Launching Playwright for Python.org Jobs...")
 
   try:
-    with sync_playwright as p:
+    with sync_playwright() as p:
       browser=p.chromium.launch(headless=True)
       page=browser.new_page()
 
-      page.goto("https://www.python.org/jobs/",timeout=6000)
+      # Route to block images
+      page.route("**/*.{png,jpg,jpeg,svg}", lambda route: route.abort())
+
+      page.goto("https://www.python.org/jobs/")
       page.wait_for_selector(".list-recent-jobs",timeout=15000)
       job_cards = page.locator(".list-recent-jobs li").all()
       count=0
@@ -50,7 +53,7 @@ def fetch_jobs_html():
         if count>=20:
           break
 
-        title_element=card.locator("h2 a")
+        title_element=card.locator("h2 a:not([title])")
         company_element=card.locator(".listing-company-name")
 
         if title_element.count()>0 and company_element.count()>0:
