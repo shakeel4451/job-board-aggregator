@@ -81,4 +81,14 @@ def run_aggregator():
   fetch_jobs_api()
   fetch_jobs_html()
 
-  
+  if master_job_list:
+    df=pd.DataFrame(master_job_list)
+    filename="Aggregated_Tech_Jobs.xlsx"
+    df.to_excel(filename,index=False)
+    print(f"\n📊 AGGREGATION COMPLETE! {len(df)} total jobs saved to {filename}")
+  else:
+    print("\n❌ No jobs were harvested from any source.")
+
+if __name__=="__main__":
+  run_aggregator()
+
