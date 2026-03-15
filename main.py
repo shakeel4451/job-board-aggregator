@@ -1,6 +1,29 @@
 import requests
 from playwright.sync_api import sync_playwright
 import pandas as pd
+import re
+
+import re
+
+# ==========================================
+# DATA CLEANING HELPER FUNCTION
+# ==========================================
+def clean_job_title(title):
+    if not title:
+        return "Unknown Title"
+    
+    # 1. Regex to remove (m/w/d), (f/m/d), (w/m/x), etc.
+    # It looks for parenthesis containing any combination of m, w, f, d, x, and slashes.
+    clean_title = re.sub(r'\s*\([mwfdx/]+\)', '', title, flags=re.IGNORECASE)
+    
+    # 2. Strip extra spaces
+    clean_title = clean_title.strip()
+    
+    # 3. Truncate if it's still ridiculously long (keep it under 45 characters)
+    if len(clean_title) > 45:
+        clean_title = clean_title[:42] + "..."
+        
+    return clean_title
 
 master_job_list=[]
 
@@ -18,8 +41,9 @@ def fetch_jobs_api():
       data=response.json().get("data",[])
 
       for job in data[:20]:
+        raw_title=job.get("title")
         master_job_list.append({
-          "Job Title":job.get("title"),
+          "Job Title":clean_job_title(raw_title),
           "Company":job.get("company_name"),
           "Source":"Arbeitnow (API)",
           "Application Link":job.get("url")
@@ -57,12 +81,12 @@ def fetch_jobs_html():
         company_element=card.locator(".listing-company-name")
 
         if title_element.count()>0 and company_element.count()>0:
-          title=title_element.inner_text()
+          raw_title=title_element.inner_text()
           company=company_element.inner_text().split("\n")[0].strip()
           link="https://www.python.org" + title_element.get_attribute("href")
 
           master_job_list.append({
-            "Job Title": title,
+            "Job Title": clean_job_title(raw_title),
             "Company": company,
             "Source": "Python.org (HTML)",
             "Application Link": link
