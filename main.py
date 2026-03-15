@@ -29,3 +29,16 @@ def fetch_jobs_api():
       print(f"⚠️ API Error: Status {response.status_code}")
   except Exception as e:
     print(f"❌ API Connection Failed: {e}")
+
+# ==========================================
+# SOURCE 2: The HTML Scraping (Python.org)
+# ==========================================
+
+def fetch_jobs_html():
+  print("🌐 [Source 2] Launching Playwright for Python.org Jobs...")
+
+  try:
+    with sync_playwright as p:
+      
+  except:
+    print
