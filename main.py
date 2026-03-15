@@ -39,6 +39,34 @@ def fetch_jobs_html():
 
   try:
     with sync_playwright as p:
-      
+      browser=p.chromium.launch(headless=True)
+      page=browser.new_page()
+
+      page.goto("https://www.python.org/jobs/",timeout=6000)
+      page.wait_for_selector(".list-recent-jobs",timeout=15000)
+      job_cards = page.locator(".list-recent-jobs li").all()
+      count=0
+      for card in job_cards:
+        if count>=20:
+          break
+
+        title_element=card.locator("h2 a")
+        company_element=card.locator(".listing-company-name")
+
+        if title_element.count()>0 and company_element.count()>0:
+          title=title_element.inner_text()
+          company=company_element.inner_text().split("\n")[0].strip()
+          link="https://www.python.org" + title_element.get_attribute("href")
+
+          master_job_list.append({
+            "Job Title": title,
+            "Company": company,
+            "Source": "Python.org (HTML)",
+            "Application Link": link
+          })
+
+      print(f"✅ Harvested {count} jobs via HTML Scraper.")
+      browser.close()
+
   except:
     print
