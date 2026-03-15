@@ -67,6 +67,7 @@ def fetch_jobs_html():
             "Source": "Python.org (HTML)",
             "Application Link": link
           })
+          count+=1
 
       print(f"✅ Harvested {count} jobs via HTML Scraper.")
       browser.close()
